@@ -1,0 +1,637 @@
+[
+  {
+    "table": "category_translation",
+    "rows": 71,
+    "description": "Reference table: Portuguese to English category names.",
+    "columns": [
+      {
+        "column": "product_category_name",
+        "type": "TEXT",
+        "primary_key": true,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 71,
+        "min": "agro_industria_e_comercio",
+        "max": "utilidades_domesticas",
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "product_category_name_english",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 71,
+        "min": "agro_industry_and_commerce",
+        "max": "watches_gifts",
+        "sensitivity": "Internal"
+      }
+    ]
+  },
+  {
+    "table": "customers",
+    "rows": 99441,
+    "description": "One row per customer_id (per order); customer_unique_id identifies the person across orders.",
+    "columns": [
+      {
+        "column": "customer_id",
+        "type": "TEXT",
+        "primary_key": true,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 99441,
+        "min": "00012a2ce6f8dcda20d059ce98491703",
+        "max": "ffffe8b65bbe3087b653a978c870db99",
+        "sensitivity": "Confidential - customer identifier"
+      },
+      {
+        "column": "customer_unique_id",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 96096,
+        "min": "0000366f3b9a7992bf8c76cfdf3221e2",
+        "max": "ffffd2657e2aad2907e67c3e9daecbeb",
+        "sensitivity": "Confidential - customer identifier"
+      },
+      {
+        "column": "customer_zip_code_prefix",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 14995,
+        "min": "1003",
+        "max": "99990",
+        "sensitivity": "Internal - location"
+      },
+      {
+        "column": "customer_city",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 4119,
+        "min": "abadia dos dourados",
+        "max": "zortea",
+        "sensitivity": "Internal - location"
+      },
+      {
+        "column": "customer_state",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 27,
+        "min": "AC",
+        "max": "TO",
+        "sensitivity": "Internal - location"
+      }
+    ]
+  },
+  {
+    "table": "geolocation",
+    "rows": 1000163,
+    "description": "Reference table: ZIP prefix to coordinates; several rows per prefix.",
+    "columns": [
+      {
+        "column": "geolocation_zip_code_prefix",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 19015,
+        "min": "01001",
+        "max": "99990",
+        "sensitivity": "Internal - location"
+      },
+      {
+        "column": "geolocation_lat",
+        "type": "REAL",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 717372,
+        "min": -36.6053744107061,
+        "max": 45.06593318269697,
+        "sensitivity": "Internal - location"
+      },
+      {
+        "column": "geolocation_lng",
+        "type": "REAL",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 717615,
+        "min": -101.46676644931476,
+        "max": 121.10539381057764,
+        "sensitivity": "Internal - location"
+      },
+      {
+        "column": "geolocation_city",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 8010,
+        "min": "* cidade",
+        "max": "\u00f3leo",
+        "sensitivity": "Internal - location"
+      },
+      {
+        "column": "geolocation_state",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 27,
+        "min": "AC",
+        "max": "TO",
+        "sensitivity": "Internal - location"
+      }
+    ]
+  },
+  {
+    "table": "order_items",
+    "rows": 112650,
+    "description": "Order lines: one row per item within an order.",
+    "columns": [
+      {
+        "column": "order_id",
+        "type": "TEXT",
+        "primary_key": true,
+        "references": "orders.order_id",
+        "null_pct": 0.0,
+        "distinct": 98666,
+        "min": "00010242fe8c5a6d1ba2dd792cb16214",
+        "max": "fffe41c64501cc87c801fd61db3f6244",
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "order_item_id",
+        "type": "INTEGER",
+        "primary_key": true,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 21,
+        "min": 1,
+        "max": 21,
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "product_id",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": "products.product_id",
+        "null_pct": 0.0,
+        "distinct": 32951,
+        "min": "00066f42aeeb9f3007548bb9d3f33c38",
+        "max": "fffe9eeff12fcbd74a2f2b007dde0c58",
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "seller_id",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": "sellers.seller_id",
+        "null_pct": 0.0,
+        "distinct": 3095,
+        "min": "0015a82c2db000af6aaaf3ae2ecb0532",
+        "max": "ffff564a4f9085cd26170f4732393726",
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "shipping_limit_date",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 93318,
+        "min": "2016-09-19 00:15:34",
+        "max": "2020-04-09 22:35:08",
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "price",
+        "type": "REAL",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 5968,
+        "min": 0.85,
+        "max": 6735.0,
+        "sensitivity": "Internal - financial"
+      },
+      {
+        "column": "freight_value",
+        "type": "REAL",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 7010,
+        "min": 0.0,
+        "max": 409.68,
+        "sensitivity": "Internal - financial"
+      }
+    ]
+  },
+  {
+    "table": "order_payments",
+    "rows": 103886,
+    "description": "Payments; an order can be paid with several methods (payment_sequential).",
+    "columns": [
+      {
+        "column": "order_id",
+        "type": "TEXT",
+        "primary_key": true,
+        "references": "orders.order_id",
+        "null_pct": 0.0,
+        "distinct": 99440,
+        "min": "00010242fe8c5a6d1ba2dd792cb16214",
+        "max": "fffe41c64501cc87c801fd61db3f6244",
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "payment_sequential",
+        "type": "INTEGER",
+        "primary_key": true,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 29,
+        "min": 1,
+        "max": 29,
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "payment_type",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 5,
+        "min": "boleto",
+        "max": "voucher",
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "payment_installments",
+        "type": "INTEGER",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 24,
+        "min": 0,
+        "max": 24,
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "payment_value",
+        "type": "REAL",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 29077,
+        "min": 0.0,
+        "max": 13664.08,
+        "sensitivity": "Internal - financial"
+      }
+    ]
+  },
+  {
+    "table": "order_reviews",
+    "rows": 99224,
+    "description": "Customer satisfaction survey answers.",
+    "columns": [
+      {
+        "column": "review_id",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 98410,
+        "min": "0001239bc1de2e33cb583967c2ca4c67",
+        "max": "fffefe7a48d22f7b32046421062219d1",
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "order_id",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": "orders.order_id",
+        "null_pct": 0.0,
+        "distinct": 98673,
+        "min": "00010242fe8c5a6d1ba2dd792cb16214",
+        "max": "fffe41c64501cc87c801fd61db3f6244",
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "review_score",
+        "type": "INTEGER",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 5,
+        "min": 1,
+        "max": 5,
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "review_comment_title",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 88.34,
+        "distinct": 4178,
+        "min": "!!!!!!!",
+        "max": "\ud83d\udd1f",
+        "sensitivity": "Confidential - free text, may contain personal data"
+      },
+      {
+        "column": "review_comment_message",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 58.73,
+        "distinct": 35616,
+        "min": "!!!!!!",
+        "max": "\ud83d\ude21\ud83d\ude21\ud83d\ude21\ud83d\ude21\ud83d\ude21\ud83d\udc4e\ud83d\udc4e\ud83d\udc4e\ud83d\udc4e\ud83d\udc4e\r\nEmpresa sem compromisso com o cliente",
+        "sensitivity": "Confidential - free text, may contain personal data"
+      },
+      {
+        "column": "review_creation_date",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 636,
+        "min": "2016-10-02 00:00:00",
+        "max": "2018-08-31 00:00:00",
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "review_answer_timestamp",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 98248,
+        "min": "2016-10-07 18:32:28",
+        "max": "2018-10-29 12:27:35",
+        "sensitivity": "Internal"
+      }
+    ]
+  },
+  {
+    "table": "orders",
+    "rows": 99441,
+    "description": "Order header with status and lifecycle timestamps.",
+    "columns": [
+      {
+        "column": "order_id",
+        "type": "TEXT",
+        "primary_key": true,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 99441,
+        "min": "00010242fe8c5a6d1ba2dd792cb16214",
+        "max": "fffe41c64501cc87c801fd61db3f6244",
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "customer_id",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": "customers.customer_id",
+        "null_pct": 0.0,
+        "distinct": 99441,
+        "min": "00012a2ce6f8dcda20d059ce98491703",
+        "max": "ffffe8b65bbe3087b653a978c870db99",
+        "sensitivity": "Confidential - customer identifier"
+      },
+      {
+        "column": "order_status",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 8,
+        "min": "approved",
+        "max": "unavailable",
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "order_purchase_timestamp",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 98875,
+        "min": "2016-09-04 21:15:19",
+        "max": "2018-10-17 17:30:18",
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "order_approved_at",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.16,
+        "distinct": 90733,
+        "min": "2016-09-15 12:16:38",
+        "max": "2018-09-03 17:40:06",
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "order_delivered_carrier_date",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 1.79,
+        "distinct": 81018,
+        "min": "2016-10-08 10:34:01",
+        "max": "2018-09-11 19:48:28",
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "order_delivered_customer_date",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 2.98,
+        "distinct": 95664,
+        "min": "2016-10-11 13:46:32",
+        "max": "2018-10-17 13:22:46",
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "order_estimated_delivery_date",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 459,
+        "min": "2016-09-30 00:00:00",
+        "max": "2018-11-12 00:00:00",
+        "sensitivity": "Internal"
+      }
+    ]
+  },
+  {
+    "table": "products",
+    "rows": 32951,
+    "description": "Product master data; category names are in Portuguese.",
+    "columns": [
+      {
+        "column": "product_id",
+        "type": "TEXT",
+        "primary_key": true,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 32951,
+        "min": "00066f42aeeb9f3007548bb9d3f33c38",
+        "max": "fffe9eeff12fcbd74a2f2b007dde0c58",
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "product_category_name",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 1.85,
+        "distinct": 73,
+        "min": "agro_industria_e_comercio",
+        "max": "utilidades_domesticas",
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "product_name_length",
+        "type": "INTEGER",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 1.85,
+        "distinct": 66,
+        "min": 5,
+        "max": 76,
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "product_description_length",
+        "type": "INTEGER",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 1.85,
+        "distinct": 2960,
+        "min": 4,
+        "max": 3992,
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "product_photos_qty",
+        "type": "INTEGER",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 1.85,
+        "distinct": 19,
+        "min": 1,
+        "max": 20,
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "product_weight_g",
+        "type": "REAL",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.01,
+        "distinct": 2204,
+        "min": 0.0,
+        "max": 40425.0,
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "product_length_cm",
+        "type": "REAL",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.01,
+        "distinct": 99,
+        "min": 7.0,
+        "max": 105.0,
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "product_height_cm",
+        "type": "REAL",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.01,
+        "distinct": 102,
+        "min": 2.0,
+        "max": 105.0,
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "product_width_cm",
+        "type": "REAL",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.01,
+        "distinct": 95,
+        "min": 6.0,
+        "max": 118.0,
+        "sensitivity": "Internal"
+      }
+    ]
+  },
+  {
+    "table": "sellers",
+    "rows": 3095,
+    "description": "Marketplace sellers.",
+    "columns": [
+      {
+        "column": "seller_id",
+        "type": "TEXT",
+        "primary_key": true,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 3095,
+        "min": "0015a82c2db000af6aaaf3ae2ecb0532",
+        "max": "ffff564a4f9085cd26170f4732393726",
+        "sensitivity": "Internal"
+      },
+      {
+        "column": "seller_zip_code_prefix",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 2246,
+        "min": "1001",
+        "max": "9981",
+        "sensitivity": "Internal - location"
+      },
+      {
+        "column": "seller_city",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 611,
+        "min": "4482255",
+        "max": "xaxim",
+        "sensitivity": "Internal - location"
+      },
+      {
+        "column": "seller_state",
+        "type": "TEXT",
+        "primary_key": false,
+        "references": null,
+        "null_pct": 0.0,
+        "distinct": 23,
+        "min": "AC",
+        "max": "SP",
+        "sensitivity": "Internal - location"
+      }
+    ]
+  }
+]

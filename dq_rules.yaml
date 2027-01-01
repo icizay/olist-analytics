@@ -1,0 +1,285 @@
+# Data-quality rules for the Olist database.
+# Each rule is a SQL query that counts FAILING rows, plus the population it is measured against.
+# dimension: completeness | uniqueness | validity | referential_integrity | consistency | timeliness
+# severity:  critical (blocks downstream use) | high | medium | low
+
+rules:
+  # ---------- completeness ----------
+  - id: C01
+    table: orders
+    dimension: completeness
+    severity: high
+    description: Delivered orders must have a customer delivery date
+    population: SELECT COUNT(*) FROM orders WHERE order_status = 'delivered'
+    failing: SELECT COUNT(*) FROM orders WHERE order_status = 'delivered' AND order_delivered_customer_date IS NULL
+
+  - id: C02
+    table: orders
+    dimension: completeness
+    severity: medium
+    description: Orders past approval stage must have an approval timestamp
+    population: SELECT COUNT(*) FROM orders WHERE order_status NOT IN ('created', 'canceled', 'unavailable')
+    failing: SELECT COUNT(*) FROM orders WHERE order_status NOT IN ('created', 'canceled', 'unavailable') AND order_approved_at IS NULL
+
+  - id: C03
+    table: products
+    dimension: completeness
+    severity: medium
+    description: Products must have a category
+    population: SELECT COUNT(*) FROM products
+    failing: SELECT COUNT(*) FROM products WHERE product_category_name IS NULL
+
+  - id: C04
+    table: products
+    dimension: completeness
+    severity: low
+    description: Products must have weight and all three dimensions
+    population: SELECT COUNT(*) FROM products
+    failing: >
+      SELECT COUNT(*) FROM products WHERE product_weight_g IS NULL OR product_length_cm IS NULL
+      OR product_height_cm IS NULL OR product_width_cm IS NULL
+
+  - id: C05
+    table: category_translation
+    dimension: completeness
+    severity: low
+    description: Every product category used must have an English translation
+    population: SELECT COUNT(DISTINCT product_category_name) FROM products WHERE product_category_name IS NOT NULL
+    failing: >
+      SELECT COUNT(DISTINCT p.product_category_name) FROM products p
+      LEFT JOIN category_translation t USING (product_category_name)
+      WHERE p.product_category_name IS NOT NULL AND t.product_category_name IS NULL
+
+  # ---------- uniqueness ----------
+  - id: U01
+    table: order_reviews
+    dimension: uniqueness
+    severity: medium
+    description: review_id should identify a single review row
+    population: SELECT COUNT(*) FROM order_reviews
+    failing: >
+      SELECT COUNT(*) FROM order_reviews WHERE review_id IN
+      (SELECT review_id FROM order_reviews GROUP BY review_id HAVING COUNT(*) > 1)
+
+  - id: U02
+    table: order_reviews
+    dimension: uniqueness
+    severity: low
+    description: An order should have at most one review
+    population: SELECT COUNT(DISTINCT order_id) FROM order_reviews
+    failing: SELECT COUNT(*) FROM (SELECT order_id FROM order_reviews GROUP BY order_id HAVING COUNT(*) > 1)
+
+  - id: U03
+    table: geolocation
+    dimension: uniqueness
+    severity: low
+    description: Geolocation rows should not be exact duplicates
+    population: SELECT COUNT(*) FROM geolocation
+    failing: >
+      SELECT COUNT(*) - (SELECT COUNT(*) FROM (SELECT DISTINCT geolocation_zip_code_prefix, geolocation_lat,
+      geolocation_lng, geolocation_city, geolocation_state FROM geolocation)) FROM geolocation
+
+  # ---------- validity ----------
+  - id: V01
+    table: order_reviews
+    dimension: validity
+    severity: high
+    description: Review score must be an integer from 1 to 5
+    population: SELECT COUNT(*) FROM order_reviews
+    failing: SELECT COUNT(*) FROM order_reviews WHERE review_score NOT BETWEEN 1 AND 5 OR review_score IS NULL
+
+  - id: V02
+    table: order_payments
+    dimension: validity
+    severity: high
+    description: Payment type must be in the allowed list
+    population: SELECT COUNT(*) FROM order_payments
+    failing: SELECT COUNT(*) FROM order_payments WHERE payment_type NOT IN ('credit_card', 'boleto', 'voucher', 'debit_card')
+
+  - id: V03
+    table: order_payments
+    dimension: validity
+    severity: medium
+    description: Instalments must be at least 1
+    population: SELECT COUNT(*) FROM order_payments
+    failing: SELECT COUNT(*) FROM order_payments WHERE payment_installments < 1
+
+  - id: V04
+    table: order_payments
+    dimension: validity
+    severity: medium
+    description: Payment value must be positive
+    population: SELECT COUNT(*) FROM order_payments
+    failing: SELECT COUNT(*) FROM order_payments WHERE payment_value <= 0
+
+  - id: V05
+    table: order_items
+    dimension: validity
+    severity: high
+    description: Item price must be positive and freight non-negative
+    population: SELECT COUNT(*) FROM order_items
+    failing: SELECT COUNT(*) FROM order_items WHERE price <= 0 OR freight_value < 0
+
+  - id: V06
+    table: customers
+    dimension: validity
+    severity: low
+    description: ZIP prefix must be 5 digits
+    population: SELECT COUNT(*) FROM customers
+    failing: SELECT COUNT(*) FROM customers WHERE LENGTH(customer_zip_code_prefix) <> 5 OR customer_zip_code_prefix GLOB '*[^0-9]*'
+
+  - id: V07
+    table: geolocation
+    dimension: validity
+    severity: low
+    description: Coordinates must fall inside Brazil's bounding box
+    population: SELECT COUNT(*) FROM geolocation
+    failing: >
+      SELECT COUNT(*) FROM geolocation WHERE geolocation_lat NOT BETWEEN -33.8 AND 5.3
+      OR geolocation_lng NOT BETWEEN -73.99 AND -34.79
+
+  - id: V08
+    table: products
+    dimension: validity
+    severity: low
+    description: Product weight must be positive when present
+    population: SELECT COUNT(*) FROM products WHERE product_weight_g IS NOT NULL
+    failing: SELECT COUNT(*) FROM products WHERE product_weight_g <= 0
+
+  # ---------- referential integrity ----------
+  - id: R01
+    table: orders
+    dimension: referential_integrity
+    severity: critical
+    description: Every order references an existing customer
+    population: SELECT COUNT(*) FROM orders
+    failing: SELECT COUNT(*) FROM orders o LEFT JOIN customers c USING (customer_id) WHERE c.customer_id IS NULL
+
+  - id: R02
+    table: order_items
+    dimension: referential_integrity
+    severity: critical
+    description: Every order item references an existing order, product and seller
+    population: SELECT COUNT(*) FROM order_items
+    failing: >
+      SELECT COUNT(*) FROM order_items i
+      LEFT JOIN orders o USING (order_id) LEFT JOIN products p USING (product_id) LEFT JOIN sellers s USING (seller_id)
+      WHERE o.order_id IS NULL OR p.product_id IS NULL OR s.seller_id IS NULL
+
+  - id: R03
+    table: order_payments
+    dimension: referential_integrity
+    severity: critical
+    description: Every payment references an existing order
+    population: SELECT COUNT(*) FROM order_payments
+    failing: SELECT COUNT(*) FROM order_payments p LEFT JOIN orders o USING (order_id) WHERE o.order_id IS NULL
+
+  - id: R04
+    table: orders
+    dimension: referential_integrity
+    severity: high
+    description: Every order has at least one payment record
+    population: SELECT COUNT(*) FROM orders
+    failing: SELECT COUNT(*) FROM orders o WHERE NOT EXISTS (SELECT 1 FROM order_payments p WHERE p.order_id = o.order_id)
+
+  - id: R05
+    table: orders
+    dimension: referential_integrity
+    severity: medium
+    description: Delivered orders have at least one item
+    population: SELECT COUNT(*) FROM orders WHERE order_status = 'delivered'
+    failing: >
+      SELECT COUNT(*) FROM orders o WHERE order_status = 'delivered'
+      AND NOT EXISTS (SELECT 1 FROM order_items i WHERE i.order_id = o.order_id)
+
+  - id: R06
+    table: customers
+    dimension: referential_integrity
+    severity: low
+    description: Customer ZIP prefix exists in the geolocation reference table
+    population: SELECT COUNT(*) FROM customers
+    failing: >
+      SELECT COUNT(*) FROM customers c WHERE NOT EXISTS
+      (SELECT 1 FROM geolocation g WHERE g.geolocation_zip_code_prefix = c.customer_zip_code_prefix)
+
+  - id: R07
+    table: customers
+    dimension: referential_integrity
+    severity: low
+    description: "After remediation (ZIP left-padded to 5 digits): customer ZIP exists in geolocation"
+    population: SELECT COUNT(*) FROM customers
+    failing: >
+      SELECT COUNT(*) FROM customers c WHERE NOT EXISTS
+      (SELECT 1 FROM geolocation g WHERE g.geolocation_zip_code_prefix = printf('%05d', c.customer_zip_code_prefix))
+
+  # ---------- consistency ----------
+  - id: K01
+    table: orders
+    dimension: consistency
+    severity: high
+    description: Payments reconcile to items + freight (tolerance 1 BRL)
+    population: >
+      SELECT COUNT(*) FROM orders o WHERE EXISTS (SELECT 1 FROM order_items i WHERE i.order_id = o.order_id)
+      AND EXISTS (SELECT 1 FROM order_payments p WHERE p.order_id = o.order_id)
+    failing: >
+      SELECT COUNT(*) FROM (
+        SELECT i.order_id, i.total, p.paid FROM
+          (SELECT order_id, SUM(price + freight_value) AS total FROM order_items GROUP BY order_id) i
+          JOIN (SELECT order_id, SUM(payment_value) AS paid FROM order_payments GROUP BY order_id) p USING (order_id)
+        WHERE ABS(i.total - p.paid) > 1.0)
+
+  - id: K02
+    table: orders
+    dimension: consistency
+    severity: high
+    description: Delivery to customer cannot precede purchase
+    population: SELECT COUNT(*) FROM orders WHERE order_delivered_customer_date IS NOT NULL
+    failing: SELECT COUNT(*) FROM orders WHERE order_delivered_customer_date < order_purchase_timestamp
+
+  - id: K03
+    table: orders
+    dimension: consistency
+    severity: medium
+    description: Hand-over to carrier cannot precede approval
+    population: SELECT COUNT(*) FROM orders WHERE order_delivered_carrier_date IS NOT NULL AND order_approved_at IS NOT NULL
+    failing: SELECT COUNT(*) FROM orders WHERE order_delivered_carrier_date < order_approved_at
+
+  - id: K04
+    table: orders
+    dimension: consistency
+    severity: medium
+    description: Customer delivery cannot precede hand-over to carrier
+    population: >
+      SELECT COUNT(*) FROM orders WHERE order_delivered_customer_date IS NOT NULL
+      AND order_delivered_carrier_date IS NOT NULL
+    failing: SELECT COUNT(*) FROM orders WHERE order_delivered_customer_date < order_delivered_carrier_date
+
+  - id: K05
+    table: orders
+    dimension: consistency
+    severity: medium
+    description: Canceled orders should not carry a customer delivery date
+    population: SELECT COUNT(*) FROM orders WHERE order_status = 'canceled'
+    failing: SELECT COUNT(*) FROM orders WHERE order_status = 'canceled' AND order_delivered_customer_date IS NOT NULL
+
+  - id: K06
+    table: order_reviews
+    dimension: consistency
+    severity: low
+    description: Review answer cannot precede review creation
+    population: SELECT COUNT(*) FROM order_reviews
+    failing: SELECT COUNT(*) FROM order_reviews WHERE review_answer_timestamp < review_creation_date
+
+  - id: K07
+    table: customers
+    dimension: consistency
+    severity: low
+    description: Customer state matches the state in the geolocation table for that ZIP
+    population: >
+      SELECT COUNT(*) FROM customers c WHERE EXISTS
+      (SELECT 1 FROM geolocation g WHERE g.geolocation_zip_code_prefix = c.customer_zip_code_prefix)
+    failing: >
+      SELECT COUNT(*) FROM customers c WHERE EXISTS
+      (SELECT 1 FROM geolocation g WHERE g.geolocation_zip_code_prefix = c.customer_zip_code_prefix)
+      AND NOT EXISTS (SELECT 1 FROM geolocation g WHERE g.geolocation_zip_code_prefix = c.customer_zip_code_prefix
+      AND g.geolocation_state = c.customer_state)
